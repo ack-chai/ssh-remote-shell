@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile check
+        run: |
+          python -m py_compile protocol.py auth.py monitor.py server.py client.py create_user.py generate_cert.py
+
+      - name: Generate test cert
+        run: python generate_cert.py
+
+      - name: Create test user
+        run: |
+          python -c "
+          from auth import UserStore
+          s = UserStore('users.json')
+          s.add_user('citest', 'cipassword123')
+          "
+
+      - name: Start server and smoke test (monitor mode)
+        run: |
+          python server.py --port 8022 &
+          sleep 1
+          echo "cipassword123" | python client.py monitor --host 127.0.0.1 --port 8022 -u citest

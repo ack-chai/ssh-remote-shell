@@ -1,0 +1,18 @@
+# secrets / generated at runtime - never commit these
+server.crt
+server.key
+users.json
+logs/*.log
+transfers/*
+!transfers/.gitkeep
+!logs/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# os cruft
+.DS_Store
